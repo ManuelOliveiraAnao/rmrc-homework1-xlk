@@ -18,6 +18,19 @@ Each version has its own `code/`, `data/`, `results/` and `figures/` folders.
 Folders 01 and 02 can run independently. The original project files are
 preserved under `01_without_aieu/`.
 
+### Homework II — technical indicators and out-of-sample forecasts
+
+| Folder | Content |
+|---|---|
+| [`Francisco/`](Francisco/README.md) | 20-session SMA gap (trend indicator) |
+| [`Manuel/`](Manuel/README.md) | 14-session RSI (momentum oscillator), plus overbought/oversold zones |
+| [`Combined/`](Combined/README.md) | Both indicators on identical dates: baseline, +SMA, +RSI, +both |
+
+All three use next-session XLK returns, lagged Homework I predictors, 2,358
+training sessions and a 595-session holdout. Run in order:
+`python Francisco/homework2.py`, `python Manuel/homework2.py`,
+`python Combined/combine.py`.
+
 ## Run the comparison
 
 From the repository root:
