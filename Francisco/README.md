@@ -29,7 +29,7 @@ r_t=\alpha+\phi r_{t-1}+\beta r^{SP}_{t-1}+\eta v_{t-1}
 +\delta_G G_{t-1}+\delta_B B_{t-1}+\theta g_{t-1}+\varepsilon_t.
 $$
 
-Here $v_s=100[\log(\mathrm{VIX}_s)-\log(\mathrm{VIX}_{s-1})]$. The baseline uses the same predictors and dates with $\theta=0$. The lag of XLK return controls for short-run dynamics. Both models use OLS with HAC standard errors at five lags. We test $H_0:\theta=0$ at 5%, report its 95% confidence interval, and compare training fit and forecast errors. Residual Ljung–Box, ARCH-LM and HAC RESET tests check serial dependence, conditional heteroskedasticity and specification, respectively. The primary holdout metric is MSE, with MAE and sign accuracy as secondary measures. The zero-return forecast gives a simple additional comparison.
+Here $v_s=100[\log(\mathrm{VIX}_s)-\log(\mathrm{VIX}_{s-1})]$. The baseline uses the same predictors and dates with $\theta=0$. The lag of XLK return controls for short-run dynamics. Both models use OLS with HAC standard errors at five lags. We test $H_0:\theta=0$ at 5%, report its 95% confidence interval, and compare training fit and forecast errors. Residual Ljung–Box, ARCH-LM and HAC RESET tests check serial dependence, conditional heteroskedasticity and specification, respectively. The primary holdout metric is MSE, with MAE and sign accuracy as secondary measures. Two simple benchmarks forecast a constant return of zero or the average return in the training sample.
 
 The S&P 500 return, VIX change and corrected Homework I earnings reaction dates are lagged by one trading session. A release must have occurred by its reaction session's close for it to be used in the next forecast. GOOD indicates a surprise strictly above the firm's training median, while BAD indicates a surprise at or below it. The single event with a missing surprise has neither flag. If firms report on the same reaction date, the two flags can both be active. The archive is a historical snapshot, so this is a retrospective experiment using chronological information, without a separate audit of point-in-time revisions.
 
@@ -53,10 +53,11 @@ The last **595 sessions**, from **13 June 2024 to 27 October 2026**, are reserve
 | Model | MSE (pp²) | MAE (pp) | Sign accuracy |
 | --- | ---: | ---: | ---: |
 | Zero return | 2.875338 | 1.221360 | Not applicable |
+| Training mean | 2.867366 | 1.210358 | 58.35% |
 | Baseline | 2.862867 | 1.212777 | 56.32% |
 | Baseline + SMA gap | 2.863226 | 1.212722 | 56.66% |
 
-Adding the SMA raises MSE by **0.013%** relative to the baseline. MAE falls by just **0.00006 percentage points** and sign accuracy increases by **0.34 percentage points**. These differences are descriptive. Sign accuracy excludes zero realized returns and does not measure trading profitability.
+Adding the SMA raises MSE by **0.013%** relative to the baseline. The [incremental error figure](figures/sma20_incremental_error.png) subtracts each baseline squared error from the corresponding SMA squared error and accumulates the differences. It ends at **+0.214 pp²**, showing how small the overall change is. MAE falls by just **0.00006 percentage points** and sign accuracy increases by **0.34 percentage points**. These differences are descriptive. Sign accuracy excludes zero realized returns. The training-mean benchmark predicts a positive return every day and still beats both regressions on sign accuracy and MAE. Both regressions achieve slightly lower MSE than the training mean.
 
 ## 6 Conclusion
 

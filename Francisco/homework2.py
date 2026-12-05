@@ -103,6 +103,19 @@ def make_plots(indicator, cutoff, forecasts):
     fig.savefig(figure_dir / 'holdout_forecasts.png', dpi=160)
     plt.close(fig)
 
+    # A difference plot makes the SMA contribution visible when the two
+    # accumulated forecast-error curves overlap at the original scale.
+    extra_loss = ((forecasts['actual'] - forecasts['sma20']).pow(2)
+                  - (forecasts['actual'] - forecasts['baseline']).pow(2)).cumsum()
+    fig, ax = plt.subplots(figsize=(9.4, 3.8), layout='constrained')
+    ax.plot(extra_loss, color='#167e92', linewidth=1.5)
+    ax.axhline(0, color='#56636e', linewidth=.8)
+    ax.set(title='Cumulative squared error added by the SMA20',
+           ylabel='SMA model minus baseline (pp²)', xlabel='Target session')
+    ax.grid(axis='y', alpha=.2)
+    fig.savefig(figure_dir / 'sma20_incremental_error.png', dpi=160)
+    plt.close(fig)
+
 
 def main():
     output = HERE / 'results'
@@ -110,6 +123,7 @@ def main():
     sample, indicator, medians = load_sample()
     train, test = sample.iloc[:-HOLDOUT], sample.iloc[-HOLDOUT:]
     forecasts = pd.DataFrame({'actual': test['r_XLK'], 'zero': 0.0, 'SMA_gap_lag1': test['SMA_gap_lag1']})
+    forecasts['historical_mean'] = train['r_XLK'].mean()
     estimates, diagnostics = [], []
     for name, predictors in [('baseline', BASELINE), ('sma20', EXTENDED)]:
         fit, forecasts[name] = fit_and_forecast(train, test, predictors)
@@ -132,7 +146,7 @@ def main():
         })
 
     metrics = []
-    for model in ['zero', 'baseline', 'sma20']:
+    for model in ['zero', 'historical_mean', 'baseline', 'sma20']:
         errors = forecasts['actual'] - forecasts[model]
         nonzero = forecasts['actual'] != 0
         mse = errors.pow(2).mean()
