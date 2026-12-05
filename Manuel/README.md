@@ -14,7 +14,7 @@ Training statistics (2,358 sessions, see [descriptives](results/indicator_descri
 | Standard deviation | 11.4 |
 | Median | 57.1 |
 | Range | 20.6 to 84.5 |
-| Sessions overbought (RSI > 70) | 11.6% |
+| Sessions overbought (RSI > 70) | 11.5% |
 | Sessions oversold (RSI < 30) | 1.0% |
 | Correlation with the SMA20 gap | 0.83 |
 | Correlation with the previous XLK return | 0.30 |
@@ -26,8 +26,8 @@ Average next-session XLK return by RSI zone in training ([table](results/returns
 | Zone | Sessions | Mean return (%) | St. dev. (%) |
 | --- | ---: | ---: | ---: |
 | Oversold (< 30) | 24 | +1.05 | 2.57 |
-| Neutral | 2,061 | +0.08 | 1.51 |
-| Overbought (> 70) | 273 | −0.01 | 0.89 |
+| Neutral | 2,064 | +0.08 | 1.51 |
+| Overbought (> 70) | 270 | −0.01 | 0.90 |
 
 The pattern is the textbook mean-reversion one (bounces after oversold readings), but only 24 oversold sessions support it, and their returns are very dispersed.
 
@@ -39,7 +39,7 @@ $$
 \mathrm{RSI}_t = 100 - \frac{100}{1+RS_t},\qquad RS_t=\frac{\overline{U}_t}{\overline{D}_t},
 $$
 
-where $\overline{U}_t$ and $\overline{D}_t$ are Wilder-smoothed averages of daily up-moves and down-moves over 14 sessions (exponential smoothing with $\alpha = 1/14$).
+where $\overline{U}_t$ and $\overline{D}_t$ are Wilder-smoothed averages of daily up-moves and down-moves over 14 sessions: the first value is the simple mean of the first 14 moves, then $\overline{U}_t=(13\,\overline{U}_{t-1}+U_t)/14$ (and likewise for $\overline{D}_t$).
 
 **Usual role:**
 - Readings **above 70** are read as *overbought*: the price has risen fast and may pull back.
@@ -74,16 +74,16 @@ Training: 2,358 sessions, 30 January 2015 – 12 June 2024 ([coefficients](resul
 
 | Measure | Baseline | + RSI(14) | + RSI zones |
 | --- | ---: | ---: | ---: |
-| RSI coefficient (HAC p) | — | −0.00025 (0.948) | — |
-| Overbought dummy (HAC p) | — | — | −0.028 (0.672) |
-| Oversold dummy (HAC p) | — | — | +0.668 (0.078) |
-| Training R² | 0.03524 | 0.03525 | 0.03732 |
-| Adjusted R² | 0.03319 | 0.03278 | 0.03445 |
-| AIC | 8428.32 | 8430.32 | 8427.25 |
-| BIC | 8462.92 | 8470.68 | 8473.38 |
+| RSI coefficient (HAC p) | — | −0.00025 (0.949) | — |
+| Overbought dummy (HAC p) | — | — | −0.026 (0.695) |
+| Oversold dummy (HAC p) | — | — | +0.669 (0.077) |
+| Training R² | 0.03524 | 0.03525 | 0.03731 |
+| Adjusted R² | 0.03319 | 0.03278 | 0.03444 |
+| AIC | 8428.32 | 8430.32 | 8427.26 |
+| BIC | 8462.92 | 8470.68 | 8473.39 |
 
 - **Continuous RSI:** κ has the expected negative (reversal) sign but is essentially zero. Its 95% CI is [−0.0078, +0.0073], so we do not reject κ = 0, and AIC and BIC both favour the baseline.
-- **Zone dummies:** the oversold dummy is large (+0.67 pp next-day return) and borderline significant at 10% but not 5%. AIC slightly prefers this version (−1.07) while BIC rejects it (+10.5). The effect rests on 24 sessions, so it is fragile.
+- **Zone dummies:** the oversold dummy is large (+0.67 pp next-day return) and borderline significant at 10% but not 5%. AIC slightly prefers this version (−1.06) while BIC rejects it (+10.5). The effect rests on 24 sessions, so it is fragile.
 - **Diagnostics:** as in Francisco's models, all versions reject the Ljung-Box, ARCH-LM and RESET nulls. A linear OLS mean leaves serial dependence and strong conditional heteroskedasticity in the errors.
 
 ## 5 Out-of-sample forecasts
@@ -96,7 +96,7 @@ Holdout: the last **595 sessions** (13 June 2024 – 27 October 2026), one sessi
 | Training mean | 2.8674 | 1.2104 | 58.35% | +0.16% | 0.90 |
 | Baseline | 2.8629 | 1.2128 | 56.32% | 0 | — |
 | + RSI(14) | 2.8627 | 1.2128 | 55.99% | −0.004% | 0.77 |
-| + RSI zones | 2.8549 | 1.2151 | 55.31% | −0.28% | 0.72 |
+| + RSI zones | 2.8548 | 1.2151 | 55.14% | −0.28% | 0.71 |
 
 - The continuous RSI lowers MSE by a negligible 0.004%.
 - The zone version lowers MSE by 0.28%, the best of all models, but its MAE and sign accuracy are *worse*.

@@ -30,11 +30,22 @@ OVERBOUGHT, OVERSOLD = 70, 30
 
 
 def rsi(close, window=RSI_WINDOW):
-    """Wilder's RSI: 100 - 100 / (1 + average gain / average loss), Wilder smoothing."""
-    change = close.diff()
-    gain = change.clip(lower=0).ewm(alpha=1 / window, adjust=False, min_periods=window).mean()
-    loss = (-change.clip(upper=0)).ewm(alpha=1 / window, adjust=False, min_periods=window).mean()
-    return 100 - 100 / (1 + gain / loss)
+    """Wilder's RSI: 100 - 100 / (1 + average gain / average loss).
+
+    Textbook seeding: the first averages are simple means of the first `window`
+    changes; afterwards avg_t = (avg_{t-1} * (window - 1) + x_t) / window.
+    """
+    change = close.diff().to_numpy()
+    gains, losses = np.clip(change, 0, None), np.clip(-change, 0, None)
+    avg_gain = np.full(len(change), np.nan)
+    avg_loss = np.full(len(change), np.nan)
+    if len(change) > window:
+        avg_gain[window] = gains[1:window + 1].mean()
+        avg_loss[window] = losses[1:window + 1].mean()
+        for t in range(window + 1, len(change)):
+            avg_gain[t] = (avg_gain[t - 1] * (window - 1) + gains[t]) / window
+            avg_loss[t] = (avg_loss[t - 1] * (window - 1) + losses[t]) / window
+    return pd.Series(100 - 100 / (1 + avg_gain / avg_loss), index=close.index)
 
 
 def load_sample():

@@ -1,3 +1,3 @@
 test,statistic,p_value
-"Joint H0: theta_SMA = theta_RSI = 0 (HAC Wald, F form)",0.0443463802712882,0.9566233454337232
-Training correlation SMA gap vs RSI,0.8313154340364808,
+"Joint H0: theta_SMA = theta_RSI = 0 (HAC Wald, F form)",0.04380946930896041,0.9571370856267335
+Training correlation SMA gap vs RSI,0.8313069321047506,
